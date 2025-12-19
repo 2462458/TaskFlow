@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow — система распределения задач и доплат</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: url('earth.jpg') no-repeat center center fixed;
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.5rem 0;
+            text-align: center;
+        }
+        
+        .hero h1 {
+            font-size: 2rem;
+            margin-bottom: 4rem;
+        }
+        
+        .role-selector {
+            background: white;
+            padding: 2rem;
+            border-radius: 30px;
+            margin: -50px auto 2rem auto;
+            max-width: 800px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .role-buttons {
+            display: flex;
+            gap: 4rem;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 13.5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 2.5px 8px rgba(0,0,0,0.3);
+        }
+        
+        .btn-employee {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .btn-manager {
+            background: #FF9800;
+            color: white;
+        }
+        
+        /* Простое всплывающее окно */
+        .popup {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 300px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            padding: 20px;
+            display: none;
+            z-index: 1000;
+        }
+        
+        .popup.active {
+            display: block;
+        }
+        
+        .popup h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .close-popup {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        /* Стили для слайдера */
+        .slider-container {
+            margin: 50px auto;
+            max-width: 800px;
+            padding: 0 20px;
+        }
+        
+        .slider {
+            overflow: hidden;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .slides {
+            display: flex;
+            transition: transform 0.5s ease;
+        }
+        
+        .slide {
+            min-width: 100%;
+            padding: 40px;
+            background: white;
+            box-sizing: border-box;
+        }
+        
+        .slide h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        
+        .slide p {
+            color: #555;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+        
+        .slider-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ccc;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .dot.active {
+            background: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <header style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 0.5rem 0;">
+        <div class="container">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <img src="logotip.png" alt="TaskFlow Logo" style="width: 25px; height: 25px; border-radius: 2px; object-fit: cover;">
+                <div style="font-size: 1.5rem; font-weight: normal; letter-spacing: -1px;">
+                    <span style="font-family: 'Inter', sans-serif; color: #ffffff; font-weight: bold;">Task</span>
+                    <span style="font-family: 'Inter', sans-serif; color: #ffffff; margin-left: -5px;">Flow</span>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <section class="hero">
+        <div class="container">
+            <h1>Система распределения задач</h1>
+        </div>
+    </section>
+
+    <div class="container">
+        <div class="role-selector">
+            <h2>Выберите ваш статус в системе</h2>
+            <div class="role-buttons">
+                <a href="login.html" class="btn btn-employee">Авторизация</a>
+                <a href="register.html" class="btn btn-manager">Регистрация</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Слайдер внизу страницы -->
+    <div class="slider-container">
+        <div class="slider">
+            <div class="slides" id="slides">
+                <div class="slide">
+                    <h3>Эффективное распределение задач</h3>
+                    <p>Автоматическое распределение задач между сотрудниками с учетом их загрузки и компетенций. Повышение производительности на 30%.</p>
+                </div>
+                <div class="slide">
+                    <h3>Прозрачная система доплат</h3>
+                    <p>Все дополнительные задания и переработки автоматически учитываются. Сотрудники видят размер доплат в реальном времени.</p>
+                </div>
+                <div class="slide">
+                    <h3>Аналитика и отчетность</h3>
+                    <p>Получайте детальные отчеты по производительности команды, загруженности сотрудников и эффективности распределения задач.</p>
+                </div>
+            </div>
+        </div>
+        <div class="slider-controls" id="dots">
+            <!-- Точки будут созданы скриптом -->
+        </div>
+    </div>
+
+    <!-- Простое всплывающее окно -->
+    <div class="popup" id="infoPopup">
+        <button class="close-popup" onclick="closePopup()">&times;</button>
+        <h3>Добро пожаловать!</h3>
+        <p>Выберите "Авторизация", если у вас уже есть аккаунт, или "Регистрация" для создания нового.</p>
+    </div>
+
+    <script>
+        // Показываем окно через 2 секунды после загрузки страницы
+        window.onload = function() {
+            setTimeout(function() {
+                document.getElementById('infoPopup').classList.add('active');
+            }, 2000);
+            
+            // Инициализация слайдера
+            initSlider();
+        };
+        
+        // Закрытие окна
+        function closePopup() {
+            document.getElementById('infoPopup').classList.remove('active');
+        }
+        
+        // Простой слайдер
+        function initSlider() {
+            let currentSlide = 0;
+            const slides = document.getElementById('slides');
+            const totalSlides = 3;
+            
+            // Создаем точки
+            const dotsContainer = document.getElementById('dots');
+            for (let i = 0; i < totalSlides; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'dot';
+                if (i === 0) dot.classList.add('active');
+                dot.onclick = () => goToSlide(i);
+                dotsContainer.appendChild(dot);
+            }
+            
+            function goToSlide(n) {
+                currentSlide = n;
+                slides.style.transform = `translateX(-${currentSlide * 100}%)`;
+                
+                // Обновляем точки
+                document.querySelectorAll('.dot').forEach((dot, i) => {
+                    dot.classList.toggle('active', i === currentSlide);
+                });
+            }
+            
+            // Автопереключение
+            setInterval(() => {
+                currentSlide = (currentSlide + 1) % totalSlides;
+                goToSlide(currentSlide);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow - Панель руководителя</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: url('earth.jpg') no-repeat center center fixed;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Шапка */
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.6rem;
+            font-weight: normal;
+            letter-spacing: -1px;
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-image {
+            width: 25px;
+            height: 25px;
+            border-radius: 2px;
+            object-fit: cover;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        /* Навигация */
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 8px 8px 0 0;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+        
+        .tab {
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            border-bottom: 3px solid #667eea;
+            color: #667eea;
+            font-weight: 500;
+        }
+        
+        /* Карточки */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 2rem 0;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        .card h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 0.5rem;
+        }
+        
+        .stat {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 0.5rem 0;
+        }
+        .with-line {
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .stat-value {
+            font-weight: bold;
+            color: #764ba2;
+        }
+        
+        /* Таблицы */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+        
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+        
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+        }
+        
+        /* Кнопки */
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin: 2px;
+            transition: background-color 0.3s;
+        }
+        
+        .btn:hover {
+            background: #5a6fd8;
+        }
+        
+        .btn-success {
+            background: #4CAF50;
+        }
+        
+        .btn-success:hover {
+            background: #449d48;
+        }
+        
+        .btn-warning {
+            background: #FF9800;
+        }
+        
+        .btn-warning:hover {
+            background: #e68900;
+        }
+        
+        .btn-danger {
+            background: #f44336;
+        }
+        
+        .btn-danger:hover {
+            background: #d32f2f;
+        }
+        
+        /* Формы */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        /* Страницы */
+        .page {
+            display: none;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        /* Статусы задач */
+        .status-pending {
+            background: #FFF3CD;
+            color: #856404;
+            padding: 0.25rem 0.5rem;
+            border-radius: 3px;
+            font-size: 0.8rem;
+        }
+        
+        .status-in-progress {
+            background: #D1ECF1;
+            color: #0C5460;
+            padding: 0.25rem 0.5rem;
+            border-radius: 3px;
+            font-size: 0.8rem;
+        }
+
+        .status-completed {
+            background: #D4EDDA;
+            color: #155724;
+            padding: 0.25rem 0.5rem;
+            border-radius: 3px;
+            font-size: 0.8rem;
+        }
+
+        .back-link {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .back-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        /* Стили для выбора сотрудника */
+        .employee-selection {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid #e9ecef;
+        }
+
+        .employee-info {
+            display: none;
+            background: white;
+            border-radius: 6px;
+            padding: 1rem;
+            margin-top: 1rem;
+            border: 1px solid #dee2e6;
+        }
+
+        .employee-info.active {
+            display: block;
+        }
+
+        .employee-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .employee-detail {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .employee-detail label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 0.25rem;
+            font-size: 0.9rem;
+        }
+
+        .employee-detail span {
+            color: #333;
+            font-weight: 500;
+        }
+
+        .search-container {
+            display: flex;
+            gap: 0.5rem;
+            align-items: flex-end;
+        }
+
+        .search-container .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        .search-btn {
+            white-space: nowrap;
+        }
+
+        /* Стили для калькулятора */
+        .calculator-container {
+            padding: 20px 0;
+        }
+
+        .calc-row {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .calc-group {
+            margin-bottom: 15px;
+        }
+
+        .calc-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .calc-select, .calc-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .calc-select:focus, .calc-input:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+
+        .calc-actions {
+            margin: 25px 0;
+        }
+
+        .calc-result {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .calc-result.active {
+            display: block;
+        }
+
+        .calc-result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .calc-result-item:last-child {
+            border-bottom: none;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #667eea;
+        }
+
+        /* Адаптивные стили для калькулятора */
+        @media (min-width: 600px) {
+            .calc-row {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (min-width: 900px) {
+            .calc-row {
+                grid-template-columns: 1fr 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 599px) {
+            .calc-select, .calc-input {
+                font-size: 14px;
+                padding: 10px;
+            }
+            
+            .calculator-container {
+                padding: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Страница руководителя -->
+    <div id="manager-page">
+        <header>
+            <div class="container header-content">
+                <div class="logo-container">
+                    <img src="logotip.png" alt="TaskFlow Logo" class="logo-image">
+                <div class="logo">
+                    <span style="font-family: 'Inter', sans-serif; font-weight: bold;">Task</span>
+                    <span style="font-family: 'Inter', sans-serif; color: #ffffff; margin-left: -5px;">Flow</span>
+                </div>
+</div>
+                <div class="user-info">
+                    <div class="user-avatar" id="user-avatar">ПП</div>
+                    <div>
+                        <div id="user-fullname">Петр Петров</div>
+                        <div id="user-position" style="font-size: 0.8rem; opacity: 0.8;">Руководитель отдела разработки</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="container">
+            <!-- Навигация -->
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('manager-dashboard')">Ставки оклада</div>
+                <div class="tab" onclick="switchTab('manager-tasks')">Обязанности сотрудников</div>
+                <div class="tab" onclick="switchTab('manager-calculator')">Калькулятор задач</div>
+                <div class="tab" onclick="switchTab('manager-reports')">Отчеты</div>
+            </div>
+
+            <!-- Ставки оклада -->
+            <div id="manager-dashboard" class="page active">
+                <div class="dashboard">
+                    <div class="card">
+                        <h3>Ставки оклада</h3>
+                        <div class="stat with-line">
+                            <span>Базовый оклад руководителя:</span>
+                            <span class="stat-value">100.000 ₽</span>
+                        </div>
+                        <div class="stat with-line">
+                            <span>Базовый оклад работника:</span>
+                            <span class="stat-value">80.000 ₽</span>
+                        </div>
+                        <div class="stat with-line">
+                            <span>Фонд доплат за обязанности:</span>
+                            <span class="stat-value">1.000.000 ₽</span>
+                        </div>
+                        <div class="stat">
+                            <span>Средняя сумма за задание:</span>
+                            <span class="stat-value">20.000 ₽</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Управление задачами руководителя -->
+            <div id="manager-tasks" class="page">
+                <!-- Выбор сотрудника -->
+                <div class="card">
+                    <h3>Выбор сотрудника</h3>
+                    <div class="employee-selection">
+                        <div class="search-container">
+                            <div class="form-group">
+                                <label for="employee-code">Код сотрудника</label>
+                                <input type="text" id="employee-code" placeholder="Введите код сотрудника (например, 001 или 002)">
+                            </div>
+                            <button class="btn search-btn" onclick="findEmployee()">Найти сотрудника</button>
+                        </div>
+                        <div id="employee-info" class="employee-info">
+                            <h4>Информация о сотруднике</h4>
+                            <div class="employee-details">
+                                <div class="employee-detail">
+                                    <label>ФИО:</label>
+                                    <span id="employee-name">-</span>
+                                </div>
+                                <div class="employee-detail">
+                                    <label>Должность:</label>
+                                    <span id="employee-position">-</span>
+                                </div>
+                                <div class="employee-detail">
+                                    <label>Отдел:</label>
+                                    <span id="employee-department">-</span>
+                                </div>
+                                <div class="employee-detail">
+                                    <label>Статус:</label>
+                                    <span id="employee-status">-</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Создание новой задачи</h3>
+                    <div class="form-group">
+                        <label for="task-name">Название задачи</label>
+                        <input type="text" id="task-name" placeholder="Введите название задачи">
+                    </div>
+                    <div class="form-group">
+                        <label for="task-description">Описание</label>
+                        <textarea id="task-description" rows="3" placeholder="Подробное описание задачи"></textarea>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label for="task-type">Вид обязанности</label>
+                            <select id="task-type">
+                                <option value="">Выберите вид</option>
+                                <option>Разработка</option>
+                                <option>Тестирование</option>
+                                <option>Дизайн</option>
+                                <option>Аналитика</option>
+                                <option>Документирование</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="task-payment">Размер оплаты</label>
+                            <input type="number" id="task-payment" placeholder="Сумма в рублях" min = "0">
+                        </div>
+                        <div class="form-group">
+                            <label for="task-deadline">Срок выполнения</label>
+                            <input type="date" id="task-deadline">
+                        </div>
+                    </div>
+                    <button class="btn btn-success" style="margin-top: 1rem;" onclick="createTask()">Создать задачу</button>
+                </div>
+
+                <div class="card">
+                    <h3>Все задачи отдела</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Задача</th>
+                                <th>Код сотрудника</th>
+                                <th>Дата начала</th>
+                                <th>Дата окончания</th>
+                                <th>Статус</th>
+                                <th>Оплата</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tasks-table-body">
+                            <tr>
+                                <td>Подготовка отчета по проекту X</td>
+                                <td>001</td>
+                                <td>10.11.2023</td>
+                                <td>20.11.2023</td>
+                                <td><span class="status-in-progress">В работе</span></td>
+                                <td>5,000 ₽</td>
+                                <td>
+                                    <button class="btn btn-warning">Изменить</button>
+                                    <button class="btn btn-danger">Удалить</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Разработка API</td>
+                                <td>002</td>
+                                <td>12.11.2023</td>
+                                <td>25.11.2023</td>
+                                <td><span class="status-pending">Назначена</span></td>
+                                <td>15,000 ₽</td>
+                                <td>
+                                    <button class="btn btn-warning">Изменить</button>
+                                    <button class="btn btn-danger">Удалить</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Калькулятор стоимости задач -->
+            <div id="manager-calculator" class="page">
+                <div class="card">
+                    <h3>Калькулятор стоимости задач</h3>
+                    
+                    <div class="calculator-container">
+                        <div class="calc-row">
+                            <div class="calc-group">
+                                <label>Тип задачи</label>
+                                <select id="calcTaskType" class="calc-select" required>
+                                    <option value="">Выберите тип</option>
+                                    <option value="development">Разработка</option>
+                                    <option value="testing">Тестирование</option>
+                                    <option value="design">Дизайн</option>
+                                    <option value="analytics">Аналитика</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="calc-row">
+                            <div class="calc-group">
+                                <label>Сложность</label>
+                                <select id="calcComplexity" class="calc-select">
+                                    <option value="1">Простая</option>
+                                    <option value="1.5" selected>Средняя</option>
+                                    <option value="2">Сложная</option>
+                                </select>
+                            </div>
+                            
+                            <div class="calc-group">
+                                <label>Оценка времени (часы)</label>
+                                <input type="number" id="calcHours" class="calc-input" min="1" max="200" value="8">
+                            </div>
+                        </div>
+                        
+                        <div class="calc-row">
+                            <div class="calc-group">
+                                <label>Ставка за час (руб.)</label>
+                                <input type="number" id="calcRate" class="calc-input" min="500" max="5000" value="1500">
+                            </div>
+                        </div>
+                        
+                        <div class="calc-actions">
+                            <button class="btn btn-success" id="calcButton">
+                                Рассчитать стоимость
+                            </button>
+                        </div>
+                        
+                        <div id="calcResult" class="calc-result">
+                            <!-- Результаты будут здесь -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Отчеты руководителя -->
+            <div id="manager-reports" class="page">
+                <div class="card">
+                    <h3>Отчёты по выплатам</h3>
+                    <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                        <div class="form-group" style="flex: 1;">
+                            <label for="report-period">Период отчета</label>
+                            <select id="report-period">
+                                <option>Ноябрь 2023</option>
+                                <option>Октябрь 2023</option>
+                            </select>
+                        </div>
+                        <button class="btn" style="align-self: flex-end;">Сформировать отчет</button>
+                    </div>
+                    
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Код сотрудника</th>
+                                <th>Количество задач</th>
+                                <th>Общая сумма выплат</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>001</td>
+                                <td>7</td>
+                                <td>42,500 ₽</td>
+                            </tr>
+                            <tr>
+                                <td>002</td>
+                                <td>5</td>
+                                <td>35,000 ₽</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // База данных сотрудников (примеры)
+        const employees = {
+            '001': {
+                name: 'Иван Иванов',
+                position: 'Старший разработчик',
+                department: 'Отдел разработки',
+                status: 'Активен'
+            },
+            '002': {
+                name: 'Мария Сидорова',
+                position: 'Тестировщик',
+                department: 'Отдел контроля качества',
+                status: 'Активен'
+            }
+        };
+
+        // Тарифы для типов задач (рублей за час)
+        const taskTariffs = {
+            'development': { name: 'Разработка', rate: 1500 },
+            'testing': { name: 'Тестирование', rate: 1200 },
+            'design': { name: 'Дизайн', rate: 1300 },
+            'analytics': { name: 'Аналитика', rate: 1400 }
+        };
+
+        // Множители сложности
+        const complexityMultipliers = {
+            '1': 'Простая',
+            '1.5': 'Средняя', 
+            '2': 'Сложная'
+        };
+
+        // Загрузка данных пользователя при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUserData();
+            initTaskCalculator();
+        });
+
+        // Функция для загрузки данных пользователя из localStorage
+        function loadUserData() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            
+            if (currentUser) {
+                // Обновляем информацию в шапке
+                document.getElementById('user-fullname').textContent = currentUser.name;
+                document.getElementById('user-position').textContent = currentUser.position;
+                
+                // Обновляем аватар (первые буквы имени и фамилии)
+                const names = currentUser.name.split(' ');
+                let initials = '';
+                if (names.length >= 2) {
+                    initials = names[0].charAt(0) + names[1].charAt(0);
+                } else if (names.length === 1) {
+                    initials = names[0].charAt(0);
+                }
+                document.getElementById('user-avatar').textContent = initials;
+            } else {
+                // Если пользователь не найден, перенаправляем на страницу входа
+                alert('Пользователь не авторизован');
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Инициализация калькулятора задач
+        function initTaskCalculator() {
+            // Настройка событий
+            document.getElementById('calcButton').addEventListener('click', calculateTaskCost);
+            
+            // Автозаполнение из localStorage если есть
+            const savedRate = localStorage.getItem('lastHourlyRate');
+            if (savedRate) {
+                document.getElementById('calcRate').value = savedRate;
+            }
+        }
+
+        // Расчет стоимости задачи
+        function calculateTaskCost() {
+            const taskType = document.getElementById('calcTaskType').value;
+            const complexity = parseFloat(document.getElementById('calcComplexity').value);
+            const hours = parseFloat(document.getElementById('calcHours').value);
+            const rate = parseFloat(document.getElementById('calcRate').value);
+            
+            // Проверка ввода
+            if (!taskType) {
+                alert('Пожалуйста, выберите тип задачи');
+                return;
+            }
+            
+            if (!hours || hours <= 0) {
+                alert('Пожалуйста, введите корректное количество часов');
+                return;
+            }
+            
+            if (!rate || rate <= 0) {
+                alert('Пожалуйста, введите корректную ставку');
+                return;
+            }
+            
+            // Расчет
+            const baseCost = rate * hours;
+            const finalCost = baseCost * complexity;
+            
+            // Отображение результата
+            displayResult(taskType, complexity, hours, rate, baseCost, finalCost);
+            
+            // Сохранение ставки
+            localStorage.setItem('lastHourlyRate', rate);
+        }
+
+        // Отображение результата
+        function displayResult(taskType, complexity, hours, rate, baseCost, finalCost) {
+            const resultDiv = document.getElementById('calcResult');
+            const tariff = taskTariffs[taskType];
+            
+            resultDiv.innerHTML = `
+                <h4 style="color: #667eea; margin-bottom: 15px;">Результат расчета</h4>
+                <div class="calc-result-item">
+                    <span>Тип задачи:</span>
+                    <span>${tariff.name}</span>
+                </div>
+                <div class="calc-result-item">
+                    <span>Сложность:</span>
+                    <span>${complexityMultipliers[complexity]}</span>
+                </div>
+                <div class="calc-result-item">
+                    <span>Время работы:</span>
+                    <span>${hours} часов</span>
+                </div>
+                <div class="calc-result-item">
+                    <span>Ставка за час:</span>
+                    <span>${rate.toLocaleString('ru-RU')} ₽</span>
+                </div>
+                <div class="calc-result-item">
+                    <span>Базовая стоимость:</span>
+                    <span>${Math.round(baseCost).toLocaleString('ru-RU')} ₽</span>
+                </div>
+                <div class="calc-result-item">
+                    <span>Итоговая стоимость:</span>
+                    <span style="color: #667eea; font-weight: bold;">
+                        ${Math.round(finalCost).toLocaleString('ru-RU')} ₽
+                    </span>
+                </div>
+                <div style="margin-top: 15px; text-align: center;">
+                    <button class="btn" onclick="useForNewTask(${Math.round(finalCost)})" 
+                            style="background: #4CAF50; color: white;">
+                        Использовать для новой задачи
+                    </button>
+                </div>
+            `;
+            
+            resultDiv.classList.add('active');
+        }
+
+        // Использование для новой задачи
+        function useForNewTask(cost) {
+            // Переключаемся на вкладку создания задач
+            switchTab('manager-tasks');
+            
+            // Заполняем поле оплаты
+            setTimeout(() => {
+                const paymentField = document.getElementById('task-payment');
+                if (paymentField) {
+                    paymentField.value = cost;
+                    paymentField.focus();
+                    alert(`Стоимость задачи установлена: ${cost.toLocaleString('ru-RU')} ₽`);
+                }
+            }, 100);
+        }
+
+        // Переключение между вкладками
+        function switchTab(tabId) {
+            // Скрыть все страницы
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Показать выбранную страницу
+            document.getElementById(tabId).classList.add('active');
+            
+            // Обновить активную вкладку
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            event.target.classList.add('active');
+        }
+
+        // Поиск сотрудника по коду
+        function findEmployee() {
+            const codeInput = document.getElementById('employee-code');
+            const employeeCode = codeInput.value.trim();
+            const employeeInfo = document.getElementById('employee-info');
+            
+            if (employeeCode === '') {
+                alert('Пожалуйста, введите код сотрудника');
+                return;
+            }
+            
+            if (employees[employeeCode]) {
+                const employee = employees[employeeCode];
+                document.getElementById('employee-name').textContent = 'Скрыто';
+                document.getElementById('employee-position').textContent = employee.position;
+                document.getElementById('employee-department').textContent = employee.department;
+                document.getElementById('employee-status').textContent = employee.status;
+                
+                employeeInfo.classList.add('active');
+            } else {
+                alert('Сотрудник с таким кодом не найден. Попробуйте коды: 001 или 002');
+                employeeInfo.classList.remove('active');
+            }
+        }
+
+        // Создание задачи
+        function createTask() {
+            const employeeCode = document.getElementById('employee-code').value.trim();
+            const taskName = document.getElementById('task-name').value.trim();
+            const taskDescription = document.getElementById('task-description').value.trim();
+            const taskType = document.getElementById('task-type').value;
+            const taskPayment = document.getElementById('task-payment').value;
+            const taskDeadline = document.getElementById('task-deadline').value;
+            
+            if (!employeeCode) {
+                alert('Пожалуйста, сначала найдите сотрудника по коду');
+                return;
+            }
+            
+            if (!employees[employeeCode]) {
+                alert('Сотрудник с таким кодом не найден. Используйте коды: 001 (Иван Иванов) или 002 (Мария Сидорова)');
+                return;
+            }
+            
+            if (!taskName || !taskDescription || !taskType || !taskPayment) {
+                alert('Пожалуйста, заполните все обязательные поля');
+                return;
+            }
+            
+            // Добавление задачи в таблицу
+            const tasksTable = document.getElementById('tasks-table-body');
+            const newRow = document.createElement('tr');
+            
+            const employee = employees[employeeCode];
+            const today = new Date().toLocaleDateString('ru-RU');
+            const deadline = taskDeadline ? new Date(taskDeadline).toLocaleDateString('ru-RU') : 'Не указан';
+            
+            newRow.innerHTML = `
+                <td>${taskName}</td>
+                <td>${employeeCode}</td>
+                <td>${today}</td>
+                <td>${deadline}</td>
+                <td><span class="status-pending">Назначена</span></td>
+                <td>${parseInt(taskPayment).toLocaleString('ru-RU')} ₽</td>
+                <td>
+                    <button class="btn btn-warning">Изменить</button>
+                    <button class="btn btn-danger" onclick="deleteTask(this)">Удалить</button>
+                </td>
+            `;
+            
+            tasksTable.appendChild(newRow);
+            
+            // Очистка формы
+            document.getElementById('task-name').value = '';
+            document.getElementById('task-description').value = '';
+            document.getElementById('task-type').value = '';
+            document.getElementById('task-payment').value = '';
+            document.getElementById('task-deadline').value = '';
+            
+            alert('Задача успешно создана и назначена сотруднику');
+        }
+
+        // Удаление задачи
+        function deleteTask(button) {
+            const row = button.closest('tr');
+            const taskName = row.cells[0].textContent;
+            const employeeName = row.cells[1].textContent;
+            
+            if (confirm(`Вы уверены, что хотите удалить задачу "${taskName}" у сотрудника ${employeeName}?`)) {
+                row.remove();
+            }
+        }
+
+        // Обработка нажатия Enter в поле кода сотрудника
+        document.getElementById('employee-code').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                findEmployee();
+            }
+        });
+    </script>
+</body>
+</html>

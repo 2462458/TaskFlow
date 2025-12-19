@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow - Вход в систему</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: url('earth.jpg') no-repeat center center fixed;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 500px;
+            padding: 40px;
+        }
+        
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-family: 'Impact', sans-serif;
+            letter-spacing: -1px;
+            text-align: center;
+            color: #333;
+        }
+        
+        .form-title {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #333;
+            text-align: center;
+        }
+        
+        .form-subtitle {
+            color: #000000;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .form-footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #000000;
+        }
+        
+        .form-footer a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .remember-me {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .remember-me input {
+            margin-right: 8px;
+        }
+        
+        .back-link a {
+            color: #000000;
+            text-decoration: none;
+        }
+
+        .home-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .home-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .home-link a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Стили для демонстрационных аккаунтов */
+        .demo-accounts {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .demo-accounts h4 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .demo-account {
+            margin-bottom: 8px;
+            padding: 8px;
+            background-color: white;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .demo-account:hover {
+            background-color: #e9ecef;
+        }
+        
+        .demo-account strong {
+            color: #667eea;
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .register-link-content {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .register-link-text {
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <!-- Форма входа -->
+        <div id="login-form">
+            <h2 class="form-title">Вход в систему</h2>
+            <p class="form-subtitle">Введите свои учётные данные для доступа к системе</p>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="email" placeholder="Ваш email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Пароль</label>
+                    <input type="password" id="password" placeholder="Ваш пароль" required>
+                    <div class="error-message" id="loginError">Неверный email или пароль</div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Тип пользователя</label>
+                    <select id="userType" required>
+                        <option value="">Выберите тип пользователя</option>
+                        <option value="employee">Сотрудник</option>
+                        <option value="manager">Руководитель</option>
+                    </select>
+                    <div class="error-message" id="typeError">Тип пользователя не соответствует учетной записи</div>
+                </div>
+
+                <div class="remember-me">
+                    <input type="checkbox" id="rememberMe">
+                    <label for="rememberMe">Запомнить меня</label>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Войти</button>
+            </form>
+
+            <!-- Ссылка на регистрацию -->
+            <div class="register-link">
+                <div class="register-link-content">
+                    <span class="register-link-text">Нет аккаунта?</span>
+                    <a href="register.html" style="color: #667eea; text-decoration: none; font-weight: 500;">
+                        Зарегистрироваться
+                    </a>
+                </div>
+            </div>
+
+            <!-- Ссылка на главную -->
+            <div class="home-link">
+                <a href="index.html">← Вернуться на главную</a>
+            </div>
+
+            
+        </div>
+    </div>
+
+    <script>
+        // Загрузка пользователей из localStorage
+        function getUsers() {
+            return JSON.parse(localStorage.getItem('taskflowUsers')) || {};
+        }
+
+        // Функция для проверки авторизации
+        function authenticateUser(email, password, userType) {
+            const users = getUsers();
+            
+            // Проверка существования пользователя
+            if (!users[email]) {
+                return { success: false, error: 'login' };
+            }
+            
+            // Проверка пароля
+            if (users[email].password !== password) {
+                return { success: false, error: 'login' };
+            }
+            
+            // Проверка типа пользователя
+            if (users[email].type !== userType) {
+                return { success: false, error: 'type' };
+            }
+            
+            // Успешная авторизация
+            return { 
+                success: true, 
+                user: {
+                    email: email,
+                    name: users[email].name,
+                    position: users[email].position,
+                    type: users[email].type
+                }
+            };
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const userType = document.getElementById('userType').value;
+            
+            // Скрываем предыдущие ошибки
+            document.getElementById('loginError').style.display = 'none';
+            document.getElementById('typeError').style.display = 'none';
+            
+            // Проверка авторизации
+            const authResult = authenticateUser(email, password, userType);
+            
+            if (authResult.success) {
+                // Сохраняем информацию о пользователе
+                localStorage.setItem('currentUser', JSON.stringify(authResult.user));
+                
+                // Перенаправляем на соответствующую страницу
+                if (userType === 'employee') {
+                    window.location.href = 'sotrydnik.html';
+                } else if (userType === 'manager') {
+                    window.location.href = 'rykovoditel.html';
+                }
+            } else {
+                // Показываем соответствующую ошибку
+                if (authResult.error === 'login') {
+                    document.getElementById('loginError').style.display = 'block';
+                } else if (authResult.error === 'type') {
+                    document.getElementById('typeError').style.display = 'block';
+                }
+            }
+        });
+
+        // Автозаполнение для демо-аккаунтов
+        document.addEventListener('DOMContentLoaded', function() {
+            // Обработчики для быстрого заполнения демо-аккаунтов
+            const demoAccounts = document.querySelectorAll('.demo-account');
+            
+            demoAccounts[0].addEventListener('click', function() {
+                document.getElementById('email').value = 'employee@taskflow.ru';
+                document.getElementById('password').value = '123';
+                document.getElementById('userType').value = 'employee';
+            });
+            
+            demoAccounts[1].addEventListener('click', function() {
+                document.getElementById('email').value = 'manager@taskflow.ru';
+                document.getElementById('password').value = '123';
+                document.getElementById('userType').value = 'manager';
+            });
+        });
+    </script>
+</body>
+</html>

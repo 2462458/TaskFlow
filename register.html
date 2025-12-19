@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow - Регистрация</title>
+    <style>
+        /* Стили остаются без изменений */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: url('earth.jpg') no-repeat center center fixed;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 500px;
+            padding: 40px;
+        }
+        
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-family: 'Impact', sans-serif;
+            letter-spacing: -1px;
+            text-align: center;
+            color: #333;
+        }
+        
+        .form-title {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #333;
+            text-align: center;
+        }
+        
+        .form-subtitle {
+            color: #000000;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .form-footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #000000;
+        }
+        
+        .form-footer a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .back-link {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .home-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .home-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .home-link a:hover {
+            text-decoration: underline;
+        }
+        
+        .password-requirements {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            font-size: 0.9rem;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .success-message {
+            color: #27ae60;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            text-align: center;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="register-form">
+            <h2 class="form-title">Регистрация</h2>
+            <p class="form-subtitle">Создайте новую учетную запись</p>
+            
+            <form id="registerForm">
+                <div class="form-group">
+                    <label>Логин</label>
+                    <input type="text" id="fullName" placeholder="Введите логин" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="email" placeholder="Ваш email" required>
+                    <div class="error-message" id="emailError">Этот email уже зарегистрирован</div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Пароль</label>
+                    <input type="password" id="password" placeholder="Создайте пароль" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Подтверждение пароля</label>
+                    <input type="password" id="confirmPassword" placeholder="Повторите пароль" required>
+                    <div class="error-message" id="passwordError">Пароли не совпадают</div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Тип учетной записи</label>
+                    <select id="userType" required>
+                        <option value="">Выберите тип учетной записи</option>
+                        <option value="employee">Сотрудник</option>
+                        <option value="manager">Руководитель</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Должность</label>
+                    <input type="text" id="position" placeholder="Ваша должность" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Зарегистрироваться</button>
+                
+                <div class="success-message" id="successMessage">
+                    Регистрация прошла успешно! Перенаправляем на страницу входа...
+                </div>
+            </form>
+            
+            <div class="form-footer">
+                Уже есть аккаунт? <a href="login.html">Войти в систему</a>
+            </div>
+
+            <!-- Ссылка на главную -->
+            <div class="home-link">
+                <a href="index.html">← Вернуться на главную</a>
+            </div>
+
+            
+        </div>
+    </div>
+
+    <script>
+        // Инициализация базы пользователей при первой загрузке
+        function initializeUsers() {
+            const users = getUsers();
+            if (Object.keys(users).length === 0) {
+                // Добавляем демо-пользователей только если база пуста
+                const demoUsers = {
+                    'employee@taskflow.ru': {
+                        password: '123',
+                        type: 'employee',
+                        name: 'Иван Иванов',
+                        position: 'Сотрудник отдела разработки'
+                    },
+                    'manager@taskflow.ru': {
+                        password: '123',
+                        type: 'manager',
+                        name: 'Петр Петров',
+                        position: 'Руководитель отдела разработки'
+                    }
+                };
+                saveUsers(demoUsers);
+            }
+        }
+
+        // Загрузка пользователей из localStorage
+        function getUsers() {
+            return JSON.parse(localStorage.getItem('taskflowUsers')) || {};
+        }
+
+        // Сохранение пользователей в localStorage
+        function saveUsers(users) {
+            localStorage.setItem('taskflowUsers', JSON.stringify(users));
+        }
+
+        // Проверка email на уникальность
+        function isEmailUnique(email) {
+            const users = getUsers();
+            return !users[email];
+        }
+
+        // Валидация формы
+        function validateForm(email, password, confirmPassword) {
+            let isValid = true;
+            
+            // Проверка email
+            if (!isEmailUnique(email)) {
+                document.getElementById('emailError').style.display = 'block';
+                isValid = false;
+            } else {
+                document.getElementById('emailError').style.display = 'none';
+            }
+            
+            // Проверка совпадения паролей
+            if (password !== confirmPassword) {
+                document.getElementById('passwordError').style.display = 'block';
+                isValid = false;
+            } else {
+                document.getElementById('passwordError').style.display = 'none';
+            }
+
+            return isValid;
+        }
+
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const fullName = document.getElementById('fullName').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const userType = document.getElementById('userType').value;
+            const position = document.getElementById('position').value;
+            
+            // Валидация формы
+            if (!validateForm(email, password, confirmPassword)) {
+                return;
+            }
+            
+            // Регистрация пользователя
+            const users = getUsers();
+            
+            users[email] = {
+                password: password,
+                type: userType,
+                name: fullName,
+                position: position
+            };
+            
+            saveUsers(users);
+            
+            // Показываем сообщение об успехе
+            document.getElementById('successMessage').style.display = 'block';
+            
+            // Через 2 секунды перенаправляем на страницу входа
+            setTimeout(function() {
+                window.location.href = 'login.html';
+            }, 2000);
+        });
+
+        // Валидация в реальном времени
+        document.getElementById('confirmPassword').addEventListener('input', function() {
+            const password = document.getElementById('password').value;
+            const confirmPassword = this.value;
+            
+            if (confirmPassword && password !== confirmPassword) {
+                document.getElementById('passwordError').style.display = 'block';
+            } else {
+                document.getElementById('passwordError').style.display = 'none';
+            }
+        });
+
+        document.getElementById('email').addEventListener('input', function() {
+            const email = this.value;
+            
+            if (email && !isEmailUnique(email)) {
+                document.getElementById('emailError').style.display = 'block';
+            } else {
+                document.getElementById('emailError').style.display = 'none';
+            }
+        });
+
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeUsers();
+        });
+    </script>
+</body>
+</html>
